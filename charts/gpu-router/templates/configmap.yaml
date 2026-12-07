@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  labels: {{- include "gpu-router.labels" . | nindent 4 }}
+data:
+  config.json: |
+    {{- if .Values.configJson }}
+{{ .Values.configJson | indent 4 }}
+    {{- else }}
+{{ toPrettyJson .Values.config | indent 4 }}
+    {{- end }}

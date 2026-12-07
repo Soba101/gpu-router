@@ -1,0 +1,5 @@
+.git
+config.json
+gpu-router
+charts
+*_test.go

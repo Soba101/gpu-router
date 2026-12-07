@@ -1,0 +1,54 @@
+{
+  "default_private": true,
+  "listen": ":8088",
+  "health_every_secs": 10,
+  "clients": [
+    {
+      "name": "Chat agent",
+      "header": "chat-agent"
+    },
+    {
+      "name": "Web search",
+      "header": "web",
+      "cloud": true
+    }
+  ],
+  "backends": [
+    {
+      "name": "gaming-pc",
+      "url": "http://gaming-pc.lan:11434/v1",
+      "model": "qwen3:32b",
+      "local": true,
+      "busy_check": {
+        "url": "http://gaming-pc.lan:8085/data.json",
+        "sensor": "D3D 3D",
+        "max_percent": 20,
+        "busy_checks": 3,
+        "lock_file": "~/.gpu-locks/gpu.lock"
+      },
+      "max_concurrent": 1
+    },
+    {
+      "name": "home-server",
+      "url": "http://home-server.lan:11434/v1",
+      "model": "qwen3:8b",
+      "models": [
+        "gemma3:4b"
+      ],
+      "local": true,
+      "max_concurrent": 1
+    },
+    {
+      "name": "groq",
+      "url": "https://api.groq.com/openai/v1",
+      "model": "openai/gpt-oss-120b",
+      "key_env": "GROQ_API_KEY"
+    },
+    {
+      "name": "openrouter",
+      "url": "https://openrouter.ai/api/v1",
+      "model": "openrouter/free",
+      "key_env": "OPENROUTER_API_KEY"
+    }
+  ]
+}

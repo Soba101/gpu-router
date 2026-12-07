@@ -1,0 +1,42 @@
+image:
+  repository: gpu-router
+  tag: "0.1.1"
+  pullPolicy: IfNotPresent # local image imported into k3s; no registry yet
+
+replicas: 1 # health state and queues live in memory, so more replicas would not share them
+
+service:
+  type: NodePort
+  port: 8088
+  nodePort: 30088
+
+# Router config (same format as config.json). Install with
+#   --set-file configJson=config.json
+# to use a real file instead of this example.
+configJson: ""
+config:
+  default_private: true
+  health_every_secs: 10
+  backends:
+    - name: home-server
+      url: http://home-server.lan:11434/v1
+      model: qwen3:8b
+      local: true
+      max_concurrent: 1
+
+# Host folder with the GPU lock files, mounted read-only at /gpu-locks.
+# Set lock_file in the config to /gpu-locks/gpu.lock. Empty = no mount.
+lockDir: ""
+
+# Names of env vars holding cloud keys, read from an existing Secret (optional).
+keysSecret: ""
+
+resources:
+  requests: { cpu: 10m, memory: 16Mi }
+  limits: { memory: 64Mi }
+
+# Pick the node. Empty = any untainted node. Example: pin to an always-on node with a taint:
+#   nodeSelector: { kubernetes.io/hostname: my-node }
+#   tolerations: [{ key: gpu, operator: Equal, value: "true", effect: NoSchedule }]
+nodeSelector: {}
+tolerations: []
